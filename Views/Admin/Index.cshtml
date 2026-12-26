@@ -1,0 +1,186 @@
+﻿@model List<MVCProjesi.Models.ApplicationUser>
+
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold mb-4">👥 Kullanıcı Yönetimi</h2>
+    <a asp-controller="Admin"
+       asp-action="ExcelIndir"
+       class="btn btn-success mb-3">
+        📊 Excel'e Aktar
+    </a>
+    <a asp-controller="Admin"
+       asp-action="PdfIndir"
+       class="btn btn-danger mb-3">
+        📄 PDF Raporu İndir
+    </a>
+
+    @if (TempData["Mesaj"] != null)
+    {
+        <div class="alert alert-success">@TempData["Mesaj"]</div>
+    }
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Hata"]</div>
+    }
+
+    <div class="card shadow border-0">
+        <div class="card-body">
+
+            <table class="table table-hover table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Ad</th>
+                        <th>Soyad</th>
+                        <th>E-posta</th>
+                        <th>Kullanıcı Adı</th>
+                        <th>Mevcut Rol</th>
+                        <th>Onay Durumu</th>
+                        <th>Rol Değiştir</th>
+                        <th>Onay İşlemleri</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var kullanici in Model)
+                    {
+                        <tr>
+                            <td>@kullanici.Ad</td>
+                            <td>@kullanici.Soyad</td>
+                            <td>@kullanici.Email</td>
+                            <td>@kullanici.UserName</td>
+
+                            <td>
+                                @string.Join(", ", ViewBag.KullaniciRolleri[kullanici.Id])
+                            </td>
+
+                            <td>
+                                @kullanici.OnayDurumu
+                            </td>
+
+                            <td>
+                                <form asp-controller="Admin" asp-action="RolDegistir" method="post">
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden" name="id" value="@kullanici.Id" />
+
+                                    <select name="yeniRol" class="form-select mb-2">
+                                        <option value="User">User</option>
+                                        <option value="Admin">Admin</option>
+                                    </select>
+
+                                    <button type="submit" class="btn btn-primary btn-sm">
+                                        Güncelle
+                                    </button>
+                                </form>
+                            </td>
+
+                            <td>
+                                <form asp-controller="Admin" asp-action="OnayDurumuDegistir" method="post">
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden" name="id" value="@kullanici.Id" />
+
+                                    <button type="submit" name="durum" value="Onaylandı"
+                                            class="btn btn-success btn-sm mb-1">
+                                        Onayla
+                                    </button>
+
+                                    <button type="submit" name="durum" value="Reddedildi"
+                                            class="btn btn-danger btn-sm">
+                                        Reddet
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+<hr class="my-5" />
+
+<h2 class="fw-bold mb-4">🚗 Araç Yönetimi</h2>
+
+@{
+    var araclar = ViewBag.Araclar as List<MVCProjesi.Models.Arac>;
+}
+
+<div class="card shadow border-0">
+    <div class="card-body">
+
+        <table class="table table-hover table-bordered">
+
+            <thead class="table-dark">
+                <tr>
+                    <th>Marka</th>
+                    <th>Model</th>
+                    <th>Plaka</th>
+                    <th>Araç Türü</th>
+                    <th>Durum</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (araclar != null)
+                {
+                    @foreach (var arac in araclar)
+                    {
+                        <tr>
+                            <td>@arac.Marka</td>
+                            <td>@arac.Model</td>
+                            <td>@arac.Plaka</td>
+                            <td>@arac.AracTuru?.AracTuruAdi</td>
+                            <td>@arac.StatusLookup?.DurumAdi</td>
+
+                            <td>
+                                <form asp-controller="Admin"
+                                      asp-action="AracDurumuDegistir"
+                                      method="post">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="@arac.AracId" />
+
+                                    <button type="submit"
+                                            name="durum"
+                                            value="Onaylandı"
+                                            class="btn btn-success btn-sm mb-1">
+                                        Onayla
+                                    </button>
+
+                                    <button type="submit"
+                                            name="durum"
+                                            value="Reddedildi"
+                                            class="btn btn-danger btn-sm mb-1">
+                                        Reddet
+                                    </button>
+
+                                    <button type="submit"
+                                            name="durum"
+                                            value="İnceleniyor"
+                                            class="btn btn-warning btn-sm">
+                                        İnceleniyor
+                                    </button>
+
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+
+        </table>
+
+    </div>
+</div>

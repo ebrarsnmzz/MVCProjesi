@@ -1,0 +1,67 @@
+﻿@model List<MVCProjesi.Models.Belge>
+
+@{
+    ViewData["Title"] = "Belgelerim";
+}
+
+<div class="container mt-4">
+    <h2>Belgelerim</h2>
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Hata"]</div>
+    }
+
+    @if (TempData["Mesaj"] != null)
+    {
+        <div class="alert alert-success">@TempData["Mesaj"]</div>
+    }
+
+    <div class="card p-3 mb-4">
+        <h5>Yeni Belge Yükle</h5>
+
+        <form asp-controller="Belge" asp-action="Yukle"
+              method="post" enctype="multipart/form-data">
+
+            @Html.AntiForgeryToken()
+
+            <input type="file" name="dosya" class="form-control mb-3"
+                   accept=".pdf,.docx,.xlsx,.jpg,.png" />
+
+            <button type="submit" class="btn btn-primary">
+                Belge Yükle
+            </button>
+        </form>
+
+        <small class="text-muted mt-2">
+            İzin verilen dosyalar: PDF, DOCX, XLSX, JPG, PNG. En fazla 5 MB.
+        </small>
+    </div>
+
+    <h4>Yüklediğim Belgeler</h4>
+
+    @if (Model.Count == 0)
+    {
+        <p>Henüz belge yüklemediniz.</p>
+    }
+    else
+    {
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Dosya Adı</th>
+                    <th>Yükleme Tarihi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var belge in Model)
+                {
+                    <tr>
+                        <td>@belge.DosyaAdi</td>
+                        <td>@belge.YuklemeTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

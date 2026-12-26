@@ -1,0 +1,123 @@
+﻿@model MVCProjesi.Models.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+<div class="container mt-4">
+
+    <div class="p-5 mb-4 rounded-4 text-white shadow"
+         style="background: linear-gradient(135deg, #20243a, #465477);">
+
+        <h1 class="display-5 fw-bold">Araç Kayıt Sistemi</h1>
+
+        <p class="fs-5">
+            Araç kayıtlarınızı kolayca yönetin ve takip edin.
+        </p>
+
+        <a asp-controller="Arac" asp-action="Ekle"
+           class="btn btn-success btn-lg mt-2">
+            + Yeni Araç Ekle
+        </a>
+
+        <a asp-controller="Arac" asp-action="Index"
+           class="btn btn-light btn-lg mt-2 ms-2">
+            Araçları Listele
+        </a>
+
+        <a asp-controller="Arac" asp-action="CopKutusu"
+           class="btn btn-danger btn-lg mt-2 ms-2">
+            🗑️ Çöp Kutusu
+        </a>
+    </div>
+
+    <h3 class="fw-bold mb-3">Genel Durum</h3>
+
+    <div class="row g-4 mb-5">
+
+        <div class="col-md-4">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h6 class="text-muted">Toplam Araç</h6>
+                    <h2 class="fw-bold text-primary">
+                        @Model.ToplamAracSayisi
+                    </h2>
+                    <span>🚗 Kayıtlı araç</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h6 class="text-muted">Araç Türleri</h6>
+                    <h2 class="fw-bold text-success">
+                        @Model.ToplamAracTuruSayisi
+                    </h2>
+                    <span>📋 Tanımlı araç türü</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow border-0 rounded-4">
+                <div class="card-body p-4">
+                    <h6 class="text-muted">Toplam Belge</h6>
+                    <h2 class="fw-bold text-danger">
+                        @Model.ToplamBelgeSayisi
+                    </h2>
+                    <span>📁 Yüklenen belge</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow border-0 rounded-4 mb-4">
+
+        <div class="card-header bg-white p-3">
+            <h4 class="fw-bold mb-0">Son Eklenen Araçlar</h4>
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.SonEklenenAraclar.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Marka</th>
+                                <th>Model</th>
+                                <th>Plaka</th>
+                                <th>Araç Türü</th>
+                                <th>Durum</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var arac in Model.SonEklenenAraclar)
+                            {
+                                <tr>
+                                    <td>@arac.Marka</td>
+                                    <td>@arac.Model</td>
+                                    <td>@arac.Plaka</td>
+                                    <td>@arac.AracTuru?.AracTuruAdi</td>
+                                    <td>@arac.StatusLookup?.DurumAdi</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info">
+                    Henüz kayıtlı araç bulunmuyor.
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>

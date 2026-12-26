@@ -1,0 +1,213 @@
+﻿@model List<MVCProjesi.Models.Arac>
+
+@{
+    ViewData["Title"] = "Araç Listesi";
+}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">🚗 Araç Listesi</h2>
+
+        <a asp-action="Ekle" class="btn btn-primary">
+            + Yeni Araç Ekle
+        </a>
+    </div>
+
+    <!-- FİLTRELEME ALANI -->
+    <div class="card shadow-sm border-0 rounded-4 mb-4">
+        <div class="card-body p-4">
+
+            <h5 class="fw-bold mb-3">Araç Ara ve Filtrele</h5>
+            <div class="col-md-3">
+                <label class="form-label">Sıralama</label>
+
+                <select name="siralama" class="form-select">
+                    <option value="">Varsayılan</option>
+
+                    <option value="marka" selected="@(ViewBag.Siralama == "marka")">
+                        Markaya Göre
+                    </option>
+
+                    <option value="plaka" selected="@(ViewBag.Siralama == "plaka")">
+                        Plakaya Göre
+                    </option>
+
+                    <option value="yeni" selected="@(ViewBag.Siralama == "yeni")">
+                        En Son Eklenen
+                    </option>
+                </select>
+            </div>
+
+
+            <form asp-action="Index" method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Marka, Model veya Plaka</label>
+
+                        <input type="text"
+                               name="arama"
+                               value="@ViewBag.Arama"
+                               class="form-control"
+                               placeholder="Aramak istediğiniz bilgiyi yazın..." />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Araç Türü</label>
+
+                        <select name="aracTuruId" class="form-select">
+
+                            <option value="">Tüm Araç Türleri</option>
+
+                            @foreach (var tur in ViewBag.AracTurleri)
+                            {
+                                <option value="@tur.AracTuruId"
+                                        selected="@(ViewBag.SeciliAracTuru != null && (int)ViewBag.SeciliAracTuru == tur.AracTuruId)">
+                                    @tur.AracTuruAdi
+                                </option>
+                            }
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Durum</label>
+
+                        <select name="statusId" class="form-select">
+
+                            <option value="">Tüm Durumlar</option>
+
+                            @foreach (var durum in ViewBag.Statuslar)
+                            {
+                                <option value="@durum.Id"
+                                        selected="@(ViewBag.SeciliStatus != null && (int)ViewBag.SeciliStatus == durum.Id)">
+                                    @durum.DurumAdi
+                                </option>
+                            }
+
+                        </select>
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+
+                        <button type="submit" class="btn btn-success w-100">
+                            Filtrele
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <div class="mt-3">
+                    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                        Filtreleri Temizle
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+    <!-- SONUÇ SAYISI -->
+    <div class="mb-3">
+        <span class="badge bg-info text-dark fs-6">
+            Bulunan Araç Sayısı: @ViewBag.SonucSayisi
+        </span>
+    </div>
+
+    <!-- ARAÇ TABLOSU -->
+    <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body">
+
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Marka</th>
+                                <th>Model</th>
+                                <th>Plaka</th>
+                                <th>Araç Türü</th>
+                                <th>Durum</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var arac in Model)
+                            {
+                                <tr>
+                                    <td>@arac.Marka</td>
+                                    <td>@arac.Model</td>
+                                    <td>@arac.Plaka</td>
+                                    <td>@arac.AracTuru?.AracTuruAdi</td>
+
+                                    <td>
+                                        @(arac.StatusLookup?.DurumAdi ?? "Durum belirtilmedi")
+                                    </td>
+
+                                    <td>
+                                        <a asp-action="Guncelle"
+                                           asp-route-id="@arac.AracId"
+                                           class="btn btn-warning btn-sm">
+                                            Güncelle
+                                        </a>
+
+                                        <a asp-action="Sil"
+                                           asp-route-id="@arac.AracId"
+                                           class="btn btn-danger btn-sm">
+                                            Sil
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info text-center">
+                    Aradığınız kriterlere uygun araç bulunamadı.
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>
+@if (ViewBag.ToplamSayfa > 1)
+{
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+
+            @for (int i = 1; i <= ViewBag.ToplamSayfa; i++)
+            {
+                <li class="page-item @(ViewBag.Sayfa == i ? "active" : "")">
+
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-arama="@ViewBag.Arama"
+                       asp-route-aracTuruId="@ViewBag.SeciliAracTuru"
+                       asp-route-statusId="@ViewBag.SeciliStatus"
+                       asp-route-siralama="@ViewBag.Siralama"
+                       asp-route-sayfa="@i">
+                        @i
+                    </a>
+
+                </li>
+            }
+
+        </ul>
+    </nav>
+}

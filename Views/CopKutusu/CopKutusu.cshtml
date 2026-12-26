@@ -1,0 +1,56 @@
+﻿@model List<MVCProjesi.Models.Arac>
+
+@{
+    ViewData["Title"] = "Çöp Kutusu";
+}
+
+<div class="container mt-4">
+
+    <h2 class="fw-bold mb-4">🗑️ Çöp Kutusu</h2>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            Çöp kutusunda silinmiş araç bulunmuyor.
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Marka</th>
+                    <th>Model</th>
+                    <th>Plaka</th>
+                    <th>Araç Türü</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var arac in Model)
+                {
+                    <tr>
+                        <td>@arac.Marka</td>
+                        <td>@arac.Model</td>
+                        <td>@arac.Plaka</td>
+                        <td>@arac.AracTuru?.AracTuruAdi</td>
+                        <td>
+                            <form asp-controller="Arac" asp-action="GeriYukle" method="post">
+                                <input type="hidden" name="id" value="@arac.AracId" />
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    Geri Yükle
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    <a asp-controller="Arac" asp-action="Index" class="btn btn-secondary">
+        Ana Listeye Dön
+    </a>
+
+</div>

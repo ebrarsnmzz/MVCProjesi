@@ -1,0 +1,43 @@
+﻿@model MVCProjesi.Models.Arac
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+<h2>Araç Güncelle</h2>
+
+<form asp-action="Guncelle" method="post">
+
+    <input type="hidden" asp-for="AracId" />
+
+    <div class="mb-3">
+        <label>Marka</label>
+        <input asp-for="Marka" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Model</label>
+        <input asp-for="Model" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Plaka</label>
+        <input asp-for="Plaka" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Araç Türü</label>
+        <select asp-for="AracTuruId" class="form-control"
+                asp-items="@(new SelectList(ViewBag.AracTurleri, "AracTuruId", "AracTuruAdi"))">
+            <option value="">Araç türü seçiniz</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Durum</label>
+        <select asp-for="StatusId" class="form-control"
+                asp-items="@(new SelectList(ViewBag.Statuslar, "Id", "DurumAdi"))">
+            <option value="">Durum seçiniz</option>
+        </select>
+    </div>
+
+    <button type="submit" class="btn btn-warning">Güncelle</button>
+
+</form>
